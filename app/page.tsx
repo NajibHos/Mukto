@@ -20,6 +20,7 @@ import { NumberTicker } from "@/components/ui/number-ticker";
 import { BarChart, Bar, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { weeklyStatus } from "@/lib/stats";
+import { crossingsLast7 } from "@/lib/stats";
 
 const PHRASE = "I choose to cross my limit";
 const REASONS = ["stress", "boredom", "social", "craving"];
@@ -148,7 +149,7 @@ export default function Home() {
               <CardContent>
                 <div className="h-auto w-full flex justify-start items-center md:items-end gap-2">
                   <NumberTicker
-                    value={5}
+                    value={crossingsLast7(logs)}
                     className="text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap"
                   />
                   <span>
@@ -168,7 +169,7 @@ export default function Home() {
               <CardContent>
                 <div className="h-auto w-full flex justify-start items-center">
                   <h2 className={`text-2xl md:text-4xl font-semibold
-                    ${weeklyStatus(logs, s, now)?.label === "Excellent" ? "text-green-600" : weeklyStatus(logs, s, now)?.label === "Good" ? "text-yellow-600" : weeklyStatus(logs, s, now)?.label === "Fair" ? "text-orange-600" : "text-red-600"}`}
+                    ${weeklyStatus(logs, s, now)?.label === "Excellent" ? "text-green-600" : weeklyStatus(logs, s, now)?.label === "Good" ? "text-yellow-600" : weeklyStatus(logs, s, now)?.label === "Fair" ? "text-orange-600" : weeklyStatus(logs, s, now)?.label === "Needs work" ? "text-red-600" : ""}`}
                   >
                     {weeklyStatus(logs, s, now)?.label || "N/A"}
                   </h2>
