@@ -143,7 +143,7 @@ export default function Home() {
           <div className="h-auto w-full">
             <Card>
               <CardHeader>
-                <CardTitle>Limit crossed (30d)</CardTitle>
+                <CardTitle>Limit crossed</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-auto w-full flex justify-start items-center md:items-end gap-2">
