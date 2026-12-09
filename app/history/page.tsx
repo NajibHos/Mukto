@@ -7,6 +7,8 @@ import { Separator } from "@/components/ui/separator";
 import { useStore, useHydrated } from "@/store/useStore";
 import { dayKey } from "@/lib/stats";
 import type { LogEntry } from "@/types";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function History() {
   const hydrated = useHydrated();
@@ -21,7 +23,22 @@ export default function History() {
     <div className="h-auto w-full flex justify-center items-center pt-5 pb-10">
       <div className="h-auto w-[90%] md:w-[60%] flex flex-col justify-center items-center gap-10"
       >
-      {groups.length === 0 && <p className="text-sm text-muted-foreground">Nothing logged yet!</p>}
+      {
+        groups.length === 0 &&
+        <div className="h-auto w-full flex flex-col justify-center items-center gap-4">
+          <p className="text-sm font-medium text-muted-foreground">
+            Nothing logged yet!
+          </p>
+          <Link href="/">
+            <Button
+              variant="default"
+              size="sm"
+            >
+              Log +1 Cigarette
+            </Button>
+          </Link>
+        </div>
+      }
       {groups.map(([day, items]) => (
         <Card key={day} className="h-auto w-full">
           <CardContent>
