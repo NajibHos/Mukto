@@ -1,0 +1,62 @@
+"use client";
+import { Cigarette, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { useStore, useHydrated } from "@/store/useStore";
+import { dayKey } from "@/lib/stats";
+import type { LogEntry } from "@/types";
+
+export default function History() {
+  const hydrated = useHydrated();
+  const { logs, settings: s, removeLog } = useStore();
+  if (!hydrated) return null;
+
+  const groups = Object.entries(
+    logs.reduce<Record<string, LogEntry[]>>((a, l) => ((a[dayKey(l.ts)] ??= []).push(l), a), {})
+  ).sort((a, b) => b[0].localeCompare(a[0]));
+
+  return (
+    <div className="h-auto w-full flex justify-center items-center py-10">
+      <div className="h-auto w-[90%] md:w-[60%] flex flex-col justify-center items-center gap-10"
+      >
+      {groups.length === 0 && <p className="text-sm text-muted-foreground">Nothing logged yet!</p>}
+      {groups.map(([day, items]) => (
+        <Card key={day} className="h-auto w-full">
+          <CardContent>
+            <div className="flex justify-between text-sm font-medium">
+              <span>{new Date(day + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
+              <span className="text-muted-foreground">{items.length} / {s.dailyLimit}</span>
+            </div>
+            <Separator className="my-2" />
+            <div className="space-y-3">
+              {[...items].reverse().map((l) => (
+                <div
+                  key={l.id}
+                  className="w-full flex items-center justify-between text-sm"
+                >
+                  <span>
+                    <Cigarette size={72} className="text-destructive" />
+                  </span>
+                  {/* <span className="tabular-nums text-muted-foreground">
+                    {new Date(l.ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+                  </span> */}
+                  <span className="flex items-center gap-2 font-semibold">
+                    {l.crossed && <Badge variant="destructive">
+                      Crossed{l.reason ? ` · ${l.reason}` : ""}</Badge>}
+                    {s.currency}{"  "}{Math.round(l.cost)}
+                    {/* <Button variant="ghost" size="icon" className="size-7" onClick={() => removeLog(l.id)}>
+                      <Trash2 className="size-4" />
+                    </Button> */}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+    </div>
+  );
+}
