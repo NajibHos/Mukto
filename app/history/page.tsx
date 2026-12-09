@@ -1,7 +1,7 @@
 "use client";
-import { Cigarette, Trash2 } from "lucide-react";
+import { Cigarette } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useStore, useHydrated } from "@/store/useStore";
@@ -18,7 +18,7 @@ export default function History() {
   ).sort((a, b) => b[0].localeCompare(a[0]));
 
   return (
-    <div className="h-auto w-full flex justify-center items-center py-10">
+    <div className="h-auto w-full flex justify-center items-center pt-5 pb-10">
       <div className="h-auto w-[90%] md:w-[60%] flex flex-col justify-center items-center gap-10"
       >
       {groups.length === 0 && <p className="text-sm text-muted-foreground">Nothing logged yet!</p>}
