@@ -19,6 +19,7 @@ import { pickMessage } from "@/lib/quotes";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { BarChart, Bar, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { weeklyStatus } from "@/lib/stats";
 
 const PHRASE = "I choose to cross my limit";
 const REASONS = ["stress", "boredom", "social", "craving"];
@@ -36,7 +37,6 @@ export default function Home() {
 
   const t = dayTotals(logs, dayKey(Date.now()));
   const crossing = wouldCross(logs, s);
-  const cur = s.currency;
   const reset = () => {
     setOpen(false);
     setReason("");
@@ -66,13 +66,15 @@ export default function Home() {
       };
     });
 
+    console.log(weeklyStatus(logs, s, now));
+
   return (
-    <div className="h-auto w-full py-10 flex justify-center items-center">
+    <div className="h-auto w-full pt-5 pb-10 flex justify-center items-center">
       <div
         className="h-auto w-[90%] flex flex-col justify-center items-center
         gap-10"
       >
-        <div className="h-auto w-full flex justify-end items-center">
+        <div className="h-auto w-full flex justify-end items-center gap-4">
           <Button
             variant={t.count >= s.dailyLimit ? "destructive" : "default"}
             size="lg"
@@ -97,16 +99,16 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <div
-                  className="h-auto w-full flex justify-start items-end
-                  gap-3"
+                  className="h-auto w-full flex justify-start items-center md:items-end
+                  gap-2"
                 >
                   <NumberTicker
                     value={t.count}
-                    className="text-3xl md:text-5xl font-medium tabular-nums tracking-tighter
-                    whitespace-pre-wrap"
+                    className={`text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap
+                      ${t.count >= s.dailyLimit ? "text-destructive" : ""}`}
                   />
                   <span>
-                    <h2 className="text-lg md:text-2xl font-medium tracking-tight text-muted-foreground">
+                    <h2 className="text-base md:text-2xl font-medium tracking-tight text-muted-foreground">
                       / <span className="font-bold">{s.dailyLimit}</span> today
                     </h2>
                   </span>
@@ -121,16 +123,16 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <div
-                  className="h-auto w-full flex justify-start items-end
-                  gap-3"
+                  className="h-auto w-full flex justify-start items-center md:items-end
+                  gap-2"
                 >
                   <NumberTicker
                     value={t.cost}
-                    className="text-3xl md:text-5xl font-medium tabular-nums tracking-tighter
-                    whitespace-pre-wrap"
+                    className={`text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap
+                      ${t.cost > s.dailyBudget ? "text-destructive" : ""}`}
                   />
                   <span>
-                    <h2 className="text-lg md:text-2xl font-medium tracking-tight text-muted-foreground">
+                    <h2 className="text-base md:text-2xl font-medium tracking-tight text-muted-foreground">
                       of BDT <span className="font-bold">{s.dailyBudget}</span>
                     </h2>
                   </span>
@@ -141,17 +143,16 @@ export default function Home() {
           <div className="h-auto w-full">
             <Card>
               <CardHeader>
-                <CardTitle>Limit crossed (30days)</CardTitle>
+                <CardTitle>Limit crossed (30d)</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-auto w-full flex justify-start items-end gap-3">
+                <div className="h-auto w-full flex justify-start items-center md:items-end gap-2">
                   <NumberTicker
                     value={5}
-                    className="text-3xl md:text-5xl font-medium tabular-nums tracking-tighter
-                    whitespace-pre-wrap"
+                    className="text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap"
                   />
                   <span>
-                    <h2 className="text-lg md:text-2xl font-medium tracking-tight text-muted-foreground">
+                    <h2 className="text-base md:text-2xl font-medium tracking-tight text-muted-foreground">
                       days
                     </h2>
                   </span>
@@ -162,12 +163,14 @@ export default function Home() {
           <div className="h-auto w-full">
             <Card>
               <CardHeader>
-                <CardTitle>Overall status</CardTitle>
+                <CardTitle>Overall Status</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-auto w-full flex justify-start items-center">
-                  <h2 className="text-3xl md:text-5xl font-semibold text-green-600">
-                    Good
+                  <h2 className={`text-2xl md:text-4xl font-semibold
+                    ${weeklyStatus(logs, s, now)?.label === "Excellent" ? "text-green-600" : weeklyStatus(logs, s, now)?.label === "Good" ? "text-yellow-600" : weeklyStatus(logs, s, now)?.label === "Fair" ? "text-orange-600" : "text-red-600"}`}
+                  >
+                    {weeklyStatus(logs, s, now)?.label || "N/A"}
                   </h2>
                 </div>
               </CardContent>
