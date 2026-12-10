@@ -3,9 +3,10 @@ export default function Header() {
     <div className="h-auto w-full py-5 flex justify-center items-center">
       <div className="h-auto w-[90%] flex justify-center items-center">
         <div className="h-auto w-auto">
-          <h2 className="text-3xl font-semibold tracking-tight">
+          <span className="text-3xl font-bold tracking-tight bg-linear-to-b
+          from-black to-mauve-300/80 bg-clip-text text-center leading-none whitespace-pre-wrap text-transparent dark:from-white dark:to-mauve-900/10">
             Mukto
-          </h2>
+          </span>
         </div>
       </div>
     </div>
