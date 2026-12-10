@@ -25,19 +25,22 @@ import { crossingsLast7 } from "@/lib/stats";
 const PHRASE = "I choose to cross my limit";
 const REASONS = ["stress", "boredom", "social", "craving"];
 
+// define chart config with type safety
 const config = { count: { label: "Cigarettes", color: "var(--chart-1)" } } satisfies ChartConfig;
 
 export default function Home() {
   const hydrated = useHydrated();
-  const { logs, settings: s, addLog, undoLast } = useStore();
+  const { logs, settings, addLog, undoLast } = useStore();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [phrase, setPhrase] = useState("");
   const [range, setRange] = useState("7");
+
+  // Prevent hydration mismatch
   if (!hydrated) return null;
 
-  const t = dayTotals(logs, dayKey(Date.now()));
-  const crossing = wouldCross(logs, s);
+  const totalCount = dayTotals(logs, dayKey(Date.now()));
+  const crossing = wouldCross(logs, settings, Date.now());
   const reset = () => {
     setOpen(false);
     setReason("");
@@ -46,13 +49,21 @@ export default function Home() {
 
   const log = () => {
     if (crossing) return setOpen(true);
+
+    // Log the entry and show a toast with an undo option
     addLog();
+
+    // Show a toast notification with an undo action
     toast("Logged", { action: { label: "Undo", onClick: undoLast } });
   };
 
   const confirm = () => {
     addLog(reason || undefined);
+
+    // Show a toast notification with an undo action
     reset();
+
+    // Show a toast notification indicating that the limit was crossed
     toast.error("Limit crossed and logged honestly.");
   };
 
@@ -67,8 +78,6 @@ export default function Home() {
       };
     });
 
-    console.log(weeklyStatus(logs, s, now));
-
   return (
     <div className="h-auto w-full pt-5 pb-10 flex justify-center items-center">
       <div
@@ -77,7 +86,7 @@ export default function Home() {
       >
         <div className="h-auto w-full flex justify-end items-center gap-4">
           <Button
-            variant={t.count >= s.dailyLimit ? "destructive" : "default"}
+            variant={totalCount.count >= settings.dailyLimit ? "destructive" : "default"}
             size="lg"
             onClick={log}
           >
@@ -87,7 +96,7 @@ export default function Home() {
             variant="outline"
             size="lg"
             onClick={undoLast}
-            disabled={t.count === 0}
+            disabled={totalCount.count === 0}
           >
             Undo recent log
           </Button>
@@ -104,13 +113,13 @@ export default function Home() {
                   gap-2"
                 >
                   <NumberTicker
-                    value={t.count}
+                    value={totalCount.count}
                     className={`text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap
-                      ${t.count >= s.dailyLimit ? "text-destructive" : ""}`}
+                      ${totalCount.count >= settings.dailyLimit ? "text-destructive" : ""}`}
                   />
                   <span>
                     <h2 className="text-base md:text-2xl font-medium tracking-tight text-muted-foreground">
-                      / <span className="font-bold">{s.dailyLimit}</span> today
+                      / <span className="font-bold">{settings.dailyLimit}</span> today
                     </h2>
                   </span>
                 </div>
@@ -128,13 +137,13 @@ export default function Home() {
                   gap-2"
                 >
                   <NumberTicker
-                    value={t.cost}
+                    value={totalCount.cost}
                     className={`text-2xl md:text-4xl font-medium tabular-nums tracking-tighter whitespace-pre-wrap
-                      ${t.cost > s.dailyBudget ? "text-destructive" : ""}`}
+                      ${totalCount.cost > settings.dailyBudget ? "text-destructive" : ""}`}
                   />
                   <span>
                     <h2 className="text-base md:text-2xl font-medium tracking-tight text-muted-foreground">
-                      of BDT <span className="font-bold">{s.dailyBudget}</span>
+                      of BDT <span className="font-bold">{settings.dailyBudget}</span>
                     </h2>
                   </span>
                 </div>
@@ -169,9 +178,9 @@ export default function Home() {
               <CardContent>
                 <div className="h-auto w-full flex justify-start items-center">
                   <h2 className={`text-2xl md:text-4xl font-semibold
-                    ${weeklyStatus(logs, s, now)?.label === "Excellent" ? "text-green-600" : weeklyStatus(logs, s, now)?.label === "Good" ? "text-yellow-600" : weeklyStatus(logs, s, now)?.label === "Fair" ? "text-orange-600" : weeklyStatus(logs, s, now)?.label === "Needs work" ? "text-red-600" : ""}`}
+                    ${weeklyStatus(logs, settings, now)?.label === "Excellent" ? "text-green-600" : weeklyStatus(logs, settings, now)?.label === "Good" ? "text-yellow-600" : weeklyStatus(logs, settings, now)?.label === "Fair" ? "text-orange-600" : weeklyStatus(logs, settings, now)?.label === "Needs work" ? "text-red-600" : ""}`}
                   >
-                    {weeklyStatus(logs, s, now)?.label || "N/A"}
+                    {weeklyStatus(logs, settings, now)?.label || "N/A"}
                   </h2>
                 </div>
               </CardContent>
@@ -186,7 +195,7 @@ export default function Home() {
                   className="text-base font-medium italic text-mist-700
                   dark:text-mist-300"
                 >
-                  {pickMessage(logs, s).line}
+                  {'"'}{pickMessage(logs, settings).line}{'"'}
                 </h2>
               </CardContent>
             </Card>
@@ -207,12 +216,12 @@ export default function Home() {
                   hide
                   domain={[
                     0,
-                    Math.max(s.dailyLimit, ...chartData.map((d) => d.count)) + 1,
+                    Math.max(settings.dailyLimit, ...chartData.map((d) => d.count)) + 1,
                   ]}
                 />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <ReferenceLine
-                  y={s.dailyLimit}
+                  y={settings.dailyLimit}
                   strokeDasharray="4 4"
                   stroke="var(--destructive)"
                 />
@@ -229,8 +238,8 @@ export default function Home() {
             <DialogHeader>
               <DialogTitle>You're about to cross your limit</DialogTitle>
               <DialogDescription>
-                Today's stats are {t.count}/{s.dailyLimit} cigarettes and cost
-                is BDT {Math.round(t.cost)}. Proceed with your own concent!
+                Today's stats are {totalCount.count}/{settings.dailyLimit} cigarettes and cost
+                is BDT {Math.round(totalCount.cost)}. Proceed with your own concent!
               </DialogDescription>
             </DialogHeader>
             <ToggleGroup
