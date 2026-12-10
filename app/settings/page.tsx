@@ -1,17 +1,11 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useStore, useHydrated } from "@/store/useStore";
 
+// define the fields for the settings form
 const FIELDS = [
   ["dailyLimit", "Daily limit (cigarettes)"],
   ["dailyBudget", "Daily budget"],
@@ -35,22 +30,22 @@ const FIELDS = [
 
 export default function SettingsPage() {
   const hydrated = useHydrated();
-  const { settings: s, updateSettings, reset } = useStore();
-  const [d, setD] = useState<Record<string, string> | null>(null);
+  const { settings, updateSettings, reset } = useStore();
+  const [data, setData] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
     if (hydrated)
-      setD(
-        Object.fromEntries(Object.entries(s).map(([k, v]) => [k, String(v)])),
+      setData(
+        Object.fromEntries(Object.entries(settings).map(([k, v]) => [k, String(v)])),
       );
   }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!d) return null;
+  if (!data) return null;
 
   const save = () => {
-    const nums = Object.fromEntries(FIELDS.map(([k]) => [k, Number(d[k])]));
+    const nums = Object.fromEntries(FIELDS.map(([k]) => [k, Number(data[k])]));
     if (Object.values(nums).some((n) => !(n > 0)))
       return toast.error("Enter numbers above zero.");
-    updateSettings({ ...nums, currency: d.currency });
+    updateSettings({ ...nums, currency: data.currency });
     toast("Saved");
   };
 
@@ -68,8 +63,8 @@ export default function SettingsPage() {
                 <Input
                   type="number"
                   inputMode="decimal"
-                  value={d.dailyLimit}
-                  onChange={(e) => setD({ ...d, dailyLimit: e.target.value })}
+                  value={data.dailyLimit}
+                  onChange={(e) => setData({ ...data, dailyLimit: e.target.value })}
                 />
               </div>
               <div className="w-full space-y-2.5">
@@ -77,8 +72,8 @@ export default function SettingsPage() {
                 <Input
                   type="number"
                   inputMode="decimal"
-                  value={d.dailyBudget}
-                  onChange={(e) => setD({ ...d, dailyBudget: e.target.value })}
+                  value={data.dailyBudget}
+                  onChange={(e) => setData({ ...data, dailyBudget: e.target.value })}
                 />
               </div>
               <div className="w-full space-y-2.5">
@@ -86,8 +81,8 @@ export default function SettingsPage() {
                 <Input
                   type="number"
                   inputMode="decimal"
-                  value={d.packPrice}
-                  onChange={(e) => setD({ ...d, packPrice: e.target.value })}
+                  value={data.packPrice}
+                  onChange={(e) => setData({ ...data, packPrice: e.target.value })}
                 />
               </div>
               <div className="w-full space-y-2.5">
@@ -95,9 +90,9 @@ export default function SettingsPage() {
                 <Input
                   type="number"
                   inputMode="decimal"
-                  value={d.sticksPerPack}
+                  value={data.sticksPerPack}
                   onChange={(e) =>
-                    setD({ ...d, sticksPerPack: e.target.value })
+                    setData({ ...data, sticksPerPack: e.target.value })
                   }
                 />
               </div>
@@ -106,9 +101,9 @@ export default function SettingsPage() {
                 <Input
                   type="number"
                   inputMode="decimal"
-                  value={d.baselinePerDay}
+                  value={data.baselinePerDay}
                   onChange={(e) =>
-                    setD({ ...d, baselinePerDay: e.target.value })
+                    setData({ ...data, baselinePerDay: e.target.value })
                   }
                 />
               </div>
@@ -137,7 +132,7 @@ export default function SettingsPage() {
                     <AlertDialogAction
                       onClick={() => {
                         reset();
-                        setD(null);
+                        setData(null);
                         toast("Data cleared");
                       }}
                     >
