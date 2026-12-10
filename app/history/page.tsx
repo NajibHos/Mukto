@@ -1,7 +1,6 @@
 "use client";
 import { Cigarette } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-// import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useStore, useHydrated } from "@/store/useStore";
@@ -12,68 +11,87 @@ import Link from "next/link";
 
 export default function History() {
   const hydrated = useHydrated();
-  const { logs, settings: s, removeLog } = useStore();
+  const { logs, settings } = useStore();
   if (!hydrated) return null;
 
   const groups = Object.entries(
-    logs.reduce<Record<string, LogEntry[]>>((a, l) => ((a[dayKey(l.ts)] ??= []).push(l), a), {})
+    logs.reduce<Record<string, LogEntry[]>>(
+      (a, l) => ((a[dayKey(l.ts)] ??= []).push(l), a),
+      {},
+    ),
   ).sort((a, b) => b[0].localeCompare(a[0]));
 
   return (
     <div className="h-auto w-full flex justify-center items-center pt-5 pb-10">
-      <div className="h-auto w-[90%] md:w-[60%] flex flex-col justify-center items-center gap-10"
+      <div
+        className="h-auto w-[90%] md:w-[60%] flex flex-col justify-center
+        items-center gap-10"
       >
-      {
-        groups.length === 0 &&
-        <div className="h-auto w-full flex flex-col justify-center items-center gap-4">
-          <p className="text-sm font-medium text-muted-foreground">
-            Nothing logged yet!
-          </p>
-          <Link href="/">
-            <Button
-              variant="default"
-              size="sm"
-            >
-              Log +1 Cigarette
-            </Button>
-          </Link>
-        </div>
-      }
-      {groups.map(([day, items]) => (
-        <Card key={day} className="h-auto w-full">
-          <CardContent>
-            <div className="flex justify-between text-sm font-medium">
-              <span>{new Date(day + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
-              <span className="text-muted-foreground">{items.length} / {s.dailyLimit}</span>
-            </div>
-            <Separator className="my-2" />
-            <div className="space-y-3">
-              {[...items].reverse().map((l) => (
-                <div
-                  key={l.id}
-                  className="w-full flex items-center justify-between text-sm"
-                >
-                  <span>
-                    <Cigarette size={72} className="text-destructive" />
-                  </span>
-                  {/* <span className="tabular-nums text-muted-foreground">
-                    {new Date(l.ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
-                  </span> */}
-                  <span className="flex items-center gap-2 font-semibold">
-                    {l.crossed && <Badge variant="destructive">
-                      Crossed{l.reason ? ` · ${l.reason}` : ""}</Badge>}
-                    {s.currency}{"  "}{Math.round(l.cost)}
-                    {/* <Button variant="ghost" size="icon" className="size-7" onClick={() => removeLog(l.id)}>
-                      <Trash2 className="size-4" />
-                    </Button> */}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+        {groups.length === 0 && (
+          <div
+            className="h-auto w-full flex flex-col justify-center items-center
+          gap-4"
+          >
+            <p className="text-sm font-medium text-muted-foreground">
+              Nothing logged yet!
+            </p>
+            <Link href="/">
+              <Button variant="default" size="sm">
+                Log +1 Cigarette
+              </Button>
+            </Link>
+          </div>
+        )}
+        {groups.map(([day, items]) => (
+          <Card key={day} className="h-auto w-full">
+            <CardContent>
+              <div className="flex justify-between text-sm font-medium">
+                <span>
+                  {new Date(day + "T00:00").toLocaleDateString(undefined, {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </span>
+                <span className="text-muted-foreground">
+                  {items.length} / {settings.dailyLimit}
+                </span>
+              </div>
+              <Separator className="my-2" />
+              <div className="space-y-3">
+                {[...items].reverse().map((l) => (
+                  <div
+                    key={l.id}
+                    className="w-full flex items-center justify-between text-sm"
+                  >
+                    <span>
+                      <Cigarette size={72} className="text-destructive" />
+                    </span>
+                    <span className="flex justify-center items-center gap-5">
+                      <span className="text-sm font-medium tabular-nums text-muted-foreground">
+                        {new Date(l.ts).toLocaleTimeString(undefined, {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      <span className="flex items-center gap-2 font-semibold">
+                        {l.crossed && (
+                          <Badge variant="destructive">
+                            Crossed{l.reason ? ` · ${l.reason}` : ""}
+                          </Badge>
+                        )}
+                        {settings.currency}
+                        {"  "}
+                        {Math.round(l.cost)}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
