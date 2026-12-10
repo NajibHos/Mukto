@@ -25,8 +25,8 @@ export default function BottomNav() {
             href={href}
             className={`rounded-full px-4 py-2 text-sm transition-colors ${
               location === href
-                ? "bg-mauve-800 font-semibold text-green-600"
-                : "text-mauve-400 hover:text-mauve-200"
+                ? "bg-mauve-500 dark:bg-mauve-800 font-semibold text-green-600"
+                : "text-mauve-200 dark:text-mauve-400 dark:hover:text-mauve-200"
             }`}
           >
             {label}
