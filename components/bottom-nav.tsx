@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// define the links for the bottom navigation
 const links = [
   { href: "/", label: "Home" },
   { href: "/history", label: "History" },
@@ -14,7 +15,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-mauve-950/50 p-1.5 shadow-lg shadow-mauve-900/40"
+      className="fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-mauve-950/50 p-1.5 shadow-lg shadow-mauve-900/40 border border-muave-800"
       style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
     >
       <div className="flex items-center gap-1">
