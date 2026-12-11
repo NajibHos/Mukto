@@ -54,7 +54,7 @@ export function reasonBreakdown(logs: LogEntry[]) {
 // weekly status
 export type WeeklyStatus = {
   score: number;      // 0-100
-  label: "Excellent" | "Good" | "Fair" | "Needs work";
+  label: "Excellent" | "Good" | "Fair" | "Very Bad";
   clean: number;      // days with no limit crossed
   span: number;       // days counted (1-7)
   avg: number;        // cigarettes per day over the window
@@ -84,6 +84,6 @@ export function weeklyStatus(logs: LogEntry[], s: Settings, now = Date.now()): W
   const control = Math.max(0, 20 - crossings * 5);                                   // 20 pts: -5 per crossing
 
   const score = Math.round(consistency + reduction + control);
-  const label = score >= 80 ? "Excellent" : score >= 60 ? "Good" : score >= 40 ? "Fair" : "Needs work";
+  const label = score >= 80 ? "Excellent" : score >= 60 ? "Good" : score >= 40 ? "Fair" : "Very Bad";
   return { score, label, clean, span, avg: Math.round(avg * 10) / 10, crossings };
 }
