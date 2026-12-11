@@ -74,15 +74,18 @@ export default function History() {
                           minute: "2-digit",
                         })}
                       </span>
-                      <span className="flex items-center gap-2 font-semibold">
+                      <span>
                         {l.crossed && (
                           <Badge variant="destructive">
-                            Crossed{l.reason ? ` · ${l.reason}` : ""}
+                            {l.reason}
                           </Badge>
                         )}
-                        {settings.currency}
-                        {"  "}
-                        {Math.round(l.cost)}
+
+                      </span>
+                      <span>
+                        <h2 className="font-semibold">
+                          {settings.currency}{"  "}{Math.round(l.cost)}
+                        </h2>
                       </span>
                     </span>
                   </div>
